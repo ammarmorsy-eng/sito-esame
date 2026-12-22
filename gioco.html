@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gioco - Ammar Morsy</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Sidebar generata automaticamente da script.js -->
+  <header id="site-header"></header>
+
+  <main>
+    <!-- Messaggio mostrato solo in caso di errore -->
+    <p id="messaggio-errore" hidden></p>
+
+    <div class="testata-pagina">
+      <h1 id="gioco-titolo">Il mio gioco</h1>
+      <div id="gioco-istruzioni" class="intro-pagina"></div>
+    </div>
+
+    <section class="gioco-layout" aria-label="Area del minigioco platform">
+      <div class="gioco-palco">
+        <canvas id="canvas-gioco" tabindex="0" aria-label="Area del minigioco platform"></canvas>
+
+        <!-- Controlli touch visibili su smartphone -->
+        <div class="controlli-touch" aria-label="Comandi touch">
+          <div class="touch-gruppo">
+            <button type="button" class="btn-touch" data-touch="sinistra" aria-label="Muovi a sinistra">←</button>
+            <button type="button" class="btn-touch" data-touch="destra" aria-label="Muovi a destra">→</button>
+          </div>
+          <div class="touch-gruppo">
+            <button type="button" class="btn-touch" data-touch="salto" aria-label="Salta">Salta</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="gioco-pannello" aria-label="Stato e comandi del gioco">
+        <div class="stato-box">
+          <!-- Paragrafo di stato aggiornato da gioco.js con textContent -->
+          <p id="stato">Caricamento...</p>
+        </div>
+
+        <div class="gioco-pulsanti">
+          <button type="button" class="btn-console btn-livello attivo" data-livello="0" aria-pressed="true">LIVELLO 1</button>
+          <button type="button" class="btn-console btn-livello" data-livello="1" aria-pressed="false">LIVELLO 2</button>
+          <button type="button" id="btn-audio" class="btn-console" aria-pressed="true">AUDIO ON</button>
+          <button type="button" id="btn-ricomincia" class="btn-console">RICOMINCIA</button>
+        </div>
+
+        <div class="legenda-tasti" aria-label="Comandi da tastiera">
+          <div class="legenda-riga">
+            <span>Muovi</span>
+            <span class="legenda-tasti-gruppo">
+              <span class="tasto-kbd" data-tasto="sinistra">←</span>
+              <span class="tasto-kbd" data-tasto="destra">→</span>
+            </span>
+          </div>
+          <div class="legenda-riga">
+            <span>Salta</span>
+            <span class="tasto-kbd" data-tasto="salto">Spazio</span>
+          </div>
+          <div class="legenda-riga">
+            <span>Rigioca</span>
+            <span class="tasto-kbd" data-tasto="invio">Invio</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Footer generato automaticamente da script.js -->
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="script.js"></script>
+  <script src="gioco.js"></script>
+</body>
+</html>

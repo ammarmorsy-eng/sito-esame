@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home - Ammar Morsy</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Sidebar generata automaticamente da script.js -->
+  <header id="site-header"></header>
+
+  <main>
+    <!-- Messaggio mostrato solo se il caricamento del foglio fallisce -->
+    <p id="messaggio-errore" hidden></p>
+
+    <!-- Testata editoriale monografica -->
+    <section id="presentazione" class="hero-editoriale">
+      <div class="hero-titolo-riga">
+        <h1 id="nome"></h1>
+        <p id="qualifica"></p>
+      </div>
+
+      <div class="hero-corpo">
+        <img id="foto" alt="Foto personale" hidden>
+        <div class="hero-testo-colonna">
+          <div id="testo"></div>
+          <div class="hero-azioni">
+            <a href="cv.html" class="btn-primario">Esplora il CV</a>
+            <a href="stage.html" class="btn-secondario">Leggi gli Stage</a>
+            <a href="gioco.html" class="btn-secondario">Avvia il Gioco</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Competenze: quadranti circolari SVG -->
+    <section class="sezione-blocco">
+      <div class="sezione-testa">
+        <h2>Cosa so fare</h2>
+        <span id="conteggio-competenze" class="conteggio-sezione"></span>
+      </div>
+      <div id="lista-competenze"></div>
+    </section>
+
+    <!-- Passioni: fasce editoriali alternate -->
+    <section class="sezione-blocco">
+      <div class="sezione-testa">
+        <h2>Passioni</h2>
+        <span id="conteggio-passioni" class="conteggio-sezione"></span>
+      </div>
+      <div id="lista-passioni"></div>
+    </section>
+  </main>
+
+  <!-- Footer generato automaticamente da script.js -->
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

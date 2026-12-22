@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CV - Ammar Morsy</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Sidebar generata automaticamente da script.js -->
+  <header id="site-header"></header>
+
+  <main>
+    <!-- Messaggio mostrato solo se il caricamento del foglio fallisce -->
+    <p id="messaggio-errore" hidden></p>
+
+    <div class="testata-pagina">
+      <h1>Curriculum Vitae</h1>
+    </div>
+
+    <!-- Fascia superiore orizzontale: Informazioni personali -->
+    <section id="sezione-dati" class="cv-fascia-dati" hidden>
+      <h2>Informazioni personali</h2>
+      <div id="lista-dati" class="cv-dati-griglia"></div>
+    </section>
+
+    <!-- Due colonne affiancate: Istruzione ed Esperienze di lavoro -->
+    <div class="cv-colonne-parallele">
+      <section id="sezione-istruzione" hidden>
+        <div class="sezione-testa">
+          <h2>Istruzione</h2>
+          <span id="conteggio-istruzione" class="conteggio-sezione"></span>
+        </div>
+        <div id="lista-istruzione" class="cv-lista-voci"></div>
+      </section>
+
+      <section id="sezione-esperienza" hidden>
+        <div class="sezione-testa">
+          <h2>Esperienze di lavoro</h2>
+          <span id="conteggio-esperienza" class="conteggio-sezione"></span>
+        </div>
+        <div id="lista-esperienza" class="cv-lista-voci"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer generato automaticamente da script.js -->
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    // Crea una scheda singola per Istruzione o Esperienze di lavoro
+    function creaVoceCV(riga) {
+      const voce = document.createElement("article");
+      voce.className = "cv-voce";
+
+      if (riga.periodo) {
+        const periodo = document.createElement("span");
+        periodo.className = "cv-periodo";
+        periodo.textContent = riga.periodo;
+        voce.appendChild(periodo);
+      }
+
+      if (riga.titolo) {
+        const titolo = document.createElement("h3");
+        renderMarkdown(titolo, riga.titolo, true);
+        voce.appendChild(titolo);
+      }
+
+      if (riga.sottotitolo) {
+        const sottotitolo = document.createElement("p");
+        sottotitolo.className = "cv-sottotitolo";
+        renderMarkdown(sottotitolo, riga.sottotitolo, true);
+        voce.appendChild(sottotitolo);
+      }
+
+      if (riga.testo) {
+        const testo = document.createElement("div");
+        testo.className = "cv-testo";
+        renderMarkdown(testo, riga.testo);
+        voce.appendChild(testo);
+      }
+
+      return voce;
+    }
+
+    // Popola i tre blocchi del CV usando solo textContent
+    function mostraCV(dati) {
+      // 1. Informazioni personali (righe "dati")
+      const righeDati = dati.filter(r => r.sezione === "dati");
+      const listaDati = document.getElementById("lista-dati");
+      righeDati.forEach(r => {
+        if (!r.titolo && !r.testo) {
+          return;
+        }
+        const blocco = document.createElement("div");
+        blocco.className = "cv-dato-voce";
+
+        if (r.titolo) {
+          const etichetta = document.createElement("span");
+          etichetta.className = "cv-dato-etichetta";
+          renderMarkdown(etichetta, r.titolo, true);
+          blocco.appendChild(etichetta);
+        }
+
+        if (r.testo) {
+          const valore = document.createElement("span");
+          valore.className = "cv-dato-valore";
+          renderMarkdown(valore, r.testo, true);
+          blocco.appendChild(valore);
+        }
+
+        listaDati.appendChild(blocco);
+      });
+      if (listaDati.children.length > 0) {
+        document.getElementById("sezione-dati").hidden = false;
+      }
+
+      // 2. Istruzione (righe "istruzione")
+      const righeIstruzione = dati.filter(r => r.sezione === "istruzione");
+      const listaIstruzione = document.getElementById("lista-istruzione");
+      righeIstruzione.forEach(r => {
+        if (!r.titolo && !r.sottotitolo && !r.periodo && !r.testo) {
+          return;
+        }
+        listaIstruzione.appendChild(creaVoceCV(r));
+      });
+      if (listaIstruzione.children.length > 0) {
+        document.getElementById("conteggio-istruzione").textContent = listaIstruzione.children.length + " voci";
+        document.getElementById("sezione-istruzione").hidden = false;
+      }
+
+      // 3. Esperienze di lavoro (righe "esperienza")
+      const righeEsperienza = dati.filter(r => r.sezione === "esperienza");
+      const listaEsperienza = document.getElementById("lista-esperienza");
+      righeEsperienza.forEach(r => {
+        if (!r.titolo && !r.sottotitolo && !r.periodo && !r.testo) {
+          return;
+        }
+        listaEsperienza.appendChild(creaVoceCV(r));
+      });
+      if (listaEsperienza.children.length > 0) {
+        document.getElementById("conteggio-esperienza").textContent = listaEsperienza.children.length + " voci";
+        document.getElementById("sezione-esperienza").hidden = false;
+      }
+    }
+
+    async function avviaCV() {
+      try {
+        const dati = await leggiFoglio(urlTab("CV"));
+        mostraCV(dati);
+      } catch (errore) {
+        if (errore.message === "NO_SHEET_ID") {
+          mostraErrore("Collega il tuo Google Foglio: inserisci ID_FOGLIO in cima a script.js per mostrare il tab CV.");
+        } else {
+          mostraErrore("Non riesco a caricare il tab CV. Controlla che il foglio sia condiviso e che il tab si chiami CV.");
+          console.error(errore);
+        }
+      }
+    }
+
+    avviaCV();
+  </script>
+</body>
+</html>

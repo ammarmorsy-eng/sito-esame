@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stage - Ammar Morsy</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Sidebar generata automaticamente da script.js -->
+  <header id="site-header"></header>
+
+  <main>
+    <!-- Messaggio mostrato solo se il caricamento del foglio fallisce -->
+    <p id="messaggio-errore" hidden></p>
+
+    <div class="testata-pagina">
+      <h1>Stage</h1>
+    </div>
+
+    <!-- Un blocco affiancato (scheda azienda a sinistra + relazione a destra) per ogni riga -->
+    <div id="lista-stage" class="stage-lista"></div>
+  </main>
+
+  <!-- Footer generato automaticamente da script.js -->
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    // Crea il blocco affiancato (dossier azienda + relazione) per una riga del tab Stage
+    function creaBloccoStage(riga) {
+      const blocco = document.createElement("section");
+      blocco.className = "stage-blocco";
+
+      const card = document.createElement("aside");
+      card.className = "stage-card";
+
+      if (riga.immagine) {
+        const media = document.createElement("div");
+        media.className = "stage-media";
+        media.appendChild(creaImmagine(riga.immagine, riga.azienda));
+        card.appendChild(media);
+      }
+
+      const info = document.createElement("div");
+      info.className = "stage-info";
+
+      if (riga.azienda) {
+        const titolo = document.createElement("h2");
+        renderMarkdown(titolo, riga.azienda, true);
+        info.appendChild(titolo);
+      }
+
+      if (riga.settore || riga.luogo) {
+        const meta = document.createElement("div");
+        meta.className = "stage-meta";
+
+        if (riga.settore) {
+          const settore = document.createElement("span");
+          settore.className = "etichetta";
+          renderMarkdown(settore, riga.settore, true);
+          meta.appendChild(settore);
+        }
+
+        if (riga.luogo) {
+          const luogo = document.createElement("span");
+          luogo.className = "stage-luogo";
+          renderMarkdown(luogo, riga.luogo, true);
+          meta.appendChild(luogo);
+        }
+
+        info.appendChild(meta);
+      }
+
+      // Elenco puntato "Di cosa si occupa" diviso sul punto e virgola (supporta sia "attivita" sia "attività")
+      const testoAttivita = riga.attivita || riga["attività"] || "";
+      if (testoAttivita) {
+        const punti = testoAttivita
+          .split(";")
+          .map(voce => voce.trim())
+          .filter(voce => voce !== "");
+
+        if (punti.length > 0) {
+          const titoloAttivita = document.createElement("p");
+          titoloAttivita.className = "stage-attivita-titolo";
+          titoloAttivita.textContent = "Di cosa si occupa";
+          info.appendChild(titoloAttivita);
+
+          const elenco = document.createElement("ul");
+          elenco.className = "stage-attivita";
+          punti.forEach(punto => {
+            const li = document.createElement("li");
+            renderMarkdown(li, punto, true);
+            elenco.appendChild(li);
+          });
+          info.appendChild(elenco);
+        }
+      }
+
+      card.appendChild(info);
+      blocco.appendChild(card);
+
+      // Relazione nella colonna destra, mantenendo gli a capo con white-space: pre-line
+      if (riga.relazione) {
+        const boxRelazione = document.createElement("article");
+        boxRelazione.className = "stage-relazione";
+
+        const titoloRelazione = document.createElement("h3");
+        titoloRelazione.textContent = "Relazione";
+
+        const testoRelazione = document.createElement("div");
+        testoRelazione.className = "stage-relazione-testo";
+        renderMarkdown(testoRelazione, riga.relazione);
+
+        boxRelazione.append(titoloRelazione, testoRelazione);
+        blocco.appendChild(boxRelazione);
+      } else {
+        blocco.classList.add("solo-card");
+      }
+
+      return blocco;
+    }
+
+    function mostraStage(dati) {
+      const contenitore = document.getElementById("lista-stage");
+      dati.forEach(riga => {
+        if (
+          !riga.azienda &&
+          !riga.luogo &&
+          !riga.immagine &&
+          !riga.settore &&
+          !riga.attivita &&
+          !riga["attività"] &&
+          !riga.relazione
+        ) {
+          return;
+        }
+        contenitore.appendChild(creaBloccoStage(riga));
+      });
+    }
+
+    async function avviaStage() {
+      let dati;
+      try {
+        dati = await leggiFoglio(urlTab("Stage"));
+      } catch (errore) {
+        if (errore.message === "NO_SHEET_ID") {
+          mostraErrore("Collega il tuo Google Foglio: inserisci ID_FOGLIO in cima a script.js per mostrare il tab Stage.");
+        } else {
+          mostraErrore("Non riesco a caricare il tab Stage. Controlla condivisione e nome del tab. Dettaglio: " + errore.message);
+          console.error(errore);
+        }
+        return;
+      }
+
+      try {
+        mostraStage(dati);
+      } catch (errore) {
+        mostraErrore("Il foglio Stage è arrivato, ma non riesco a visualizzarne i contenuti. Dettaglio: " + errore.message);
+        console.error(errore);
+      }
+    }
+
+    avviaStage();
+  </script>
+</body>
+</html>

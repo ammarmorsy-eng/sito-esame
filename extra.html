@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Extra - Ammar Morsy</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Sidebar generata automaticamente da script.js -->
+  <header id="site-header"></header>
+
+  <main>
+    <!-- Messaggio mostrato solo se il caricamento del foglio fallisce -->
+    <p id="messaggio-errore" hidden></p>
+
+    <div class="testata-pagina" id="testata-extra" hidden>
+      <h1 id="titolo-pagina" hidden></h1>
+      <div id="intro-pagina" class="intro-pagina" hidden></div>
+    </div>
+
+    <!-- Filtri per categoria (mostrati solo se ci sono almeno 2 categorie) -->
+    <div id="barra-filtri" class="barra-filtri" role="group" aria-label="Filtra per categoria" hidden></div>
+
+    <!-- Prima scheda in evidenza a tutta larghezza + griglia a 2 colonne -->
+    <div id="lista-extra" class="griglia-extra"></div>
+  </main>
+
+  <!-- Footer generato automaticamente da script.js -->
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    let tutteLeSchede = [];
+    let categoriaAttiva = "Tutti";
+
+    // Accetta solo link sicuri che iniziano con http:// o https://
+    function linkValido(indirizzo) {
+      return indirizzo.startsWith("https://") || indirizzo.startsWith("http://");
+    }
+
+    function creaSchedaExtra(riga) {
+      const card = document.createElement("article");
+      card.className = "extra-card";
+
+      if (riga.immagine) {
+        const cornice = document.createElement("div");
+        cornice.className = "card-media";
+        cornice.appendChild(creaImmagine(riga.immagine, riga.titolo));
+        card.appendChild(cornice);
+      } else {
+        card.classList.add("senza-media");
+      }
+
+      const corpo = document.createElement("div");
+      corpo.className = "extra-corpo";
+
+      if (riga.categoria) {
+        const categoria = document.createElement("span");
+        categoria.className = "etichetta";
+        renderMarkdown(categoria, riga.categoria, true);
+        corpo.appendChild(categoria);
+      }
+
+      if (riga.titolo) {
+        const titolo = document.createElement("h3");
+        renderMarkdown(titolo, riga.titolo, true);
+        corpo.appendChild(titolo);
+      }
+
+      if (riga.descrizione) {
+        const descrizione = document.createElement("div");
+        renderMarkdown(descrizione, riga.descrizione);
+        corpo.appendChild(descrizione);
+      }
+
+      if (riga.link && linkValido(riga.link)) {
+        const pulsante = document.createElement("a");
+        pulsante.className = "pulsante-apri";
+        pulsante.href = riga.link;
+        pulsante.target = "_blank";
+        pulsante.rel = "noopener noreferrer";
+        pulsante.textContent = "Apri";
+        corpo.appendChild(pulsante);
+      }
+
+      card.appendChild(corpo);
+      return card;
+    }
+
+    function disegnaSchede() {
+      const contenitore = document.getElementById("lista-extra");
+      contenitore.replaceChildren();
+
+      const filtrate = categoriaAttiva === "Tutti"
+        ? tutteLeSchede
+        : tutteLeSchede.filter(r => r.categoria === categoriaAttiva);
+
+      filtrate.forEach(riga => {
+        contenitore.appendChild(creaSchedaExtra(riga));
+      });
+    }
+
+    function creaFiltri(schede) {
+      const categorie = [];
+      schede.forEach(s => {
+        if (s.categoria && !categorie.includes(s.categoria)) {
+          categorie.push(s.categoria);
+        }
+      });
+
+      if (categorie.length < 2) {
+        return;
+      }
+
+      const barra = document.getElementById("barra-filtri");
+      const opzioni = ["Tutti", ...categorie];
+
+      opzioni.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-filtro" + (cat === categoriaAttiva ? " attivo" : "");
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          categoriaAttiva = cat;
+          barra.querySelectorAll(".btn-filtro").forEach(b => {
+            b.classList.toggle("attivo", b.textContent === categoriaAttiva);
+          });
+          disegnaSchede();
+        });
+        barra.appendChild(btn);
+      });
+
+      barra.hidden = false;
+    }
+
+    function mostraExtra(dati) {
+      const rigaPagina = dati.find(r => r.sezione === "pagina");
+      const testata = document.getElementById("testata-extra");
+
+      if (rigaPagina) {
+        const titoloEl = document.getElementById("titolo-pagina");
+        const introEl = document.getElementById("intro-pagina");
+
+        if (rigaPagina.titolo) {
+          renderMarkdown(titoloEl, rigaPagina.titolo, true);
+          titoloEl.hidden = false;
+          testata.hidden = false;
+        }
+
+        if (rigaPagina.descrizione) {
+          renderMarkdown(introEl, rigaPagina.descrizione);
+          introEl.hidden = false;
+          testata.hidden = false;
+        }
+      }
+
+      tutteLeSchede = dati.filter(r =>
+        r.sezione === "scheda" &&
+        (r.titolo || r.descrizione || r.immagine || r.link || r.categoria)
+      );
+
+      creaFiltri(tutteLeSchede);
+      disegnaSchede();
+    }
+
+    async function avviaExtra() {
+      try {
+        const dati = await leggiFoglio(urlTab("Extra"));
+        mostraExtra(dati);
+      } catch (errore) {
+        if (errore.message === "NO_SHEET_ID") {
+          const titoloEl = document.getElementById("titolo-pagina");
+          const testata = document.getElementById("testata-extra");
+          if (titoloEl && testata) {
+            titoloEl.textContent = "Extra";
+            titoloEl.hidden = false;
+            testata.hidden = false;
+          }
+          mostraErrore("Collega il tuo Google Foglio: inserisci ID_FOGLIO in cima a script.js per mostrare il tab Extra.");
+        } else {
+          mostraErrore("Non riesco a caricare il tab Extra. Controlla che il foglio sia condiviso e che il tab si chiami Extra.");
+          console.error(errore);
+        }
+      }
+    }
+
+    avviaExtra();
+  </script>
+</body>
+</html>
